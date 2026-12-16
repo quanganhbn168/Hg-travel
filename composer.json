@@ -14,7 +14,8 @@
         "spatie/laravel-permission": "^7.0",
         "spatie/laravel-settings": "^3.9",
         "spatie/laravel-sitemap": "^8.0",
-        "spatie/laravel-translatable": "^6.14"
+        "spatie/laravel-translatable": "^6.14",
+        "webappbacninh/laravel-seo-bridge": "^1.0"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
@@ -23,7 +24,8 @@
         "laravel/pint": "^1.27",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
-        "phpunit/phpunit": "^12.5.12"
+        "phpunit/phpunit": "^12.5.12",
+        "webappbacninh/laravel-launch-standard": "^1.0"
     },
     "autoload": {
         "psr-4": {
@@ -82,5 +84,15 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "repositories": [
+        {
+            "type": "git",
+            "url": "git@github.com:quanganhbn168/laravel-seo-bridge.git"
+        },
+        {
+            "type": "git",
+            "url": "git@github.com:quanganhbn168/laravel-launch-standard.git"
+        }
+    ]
 }

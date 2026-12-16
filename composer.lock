@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7d6e6deafa5eacf9d4ee7be6211464e9",
+    "content-hash": "5185366736d00c47813372a126d75ca7",
     "packages": [
         {
             "name": "brick/math",
@@ -7608,6 +7608,41 @@
                 }
             ],
             "time": "2026-04-26T05:33:54+00:00"
+        },
+        {
+            "name": "webappbacninh/laravel-seo-bridge",
+            "version": "v1.0.0",
+            "source": {
+                "type": "git",
+                "url": "git@github.com:quanganhbn168/laravel-seo-bridge.git",
+                "reference": "664e285f1eabd9f980fcbcb6bcfe8bcfac140de6"
+            },
+            "require": {
+                "illuminate/database": "^11.0|^12.0|^13.0",
+                "illuminate/http": "^11.0|^12.0|^13.0",
+                "illuminate/routing": "^11.0|^12.0|^13.0",
+                "illuminate/support": "^11.0|^12.0|^13.0",
+                "illuminate/validation": "^11.0|^12.0|^13.0",
+                "php": "^8.2"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "WebAppBacNinh\\SeoBridge\\SeoBridgeServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "WebAppBacNinh\\SeoBridge\\": "src/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Config-driven Draft-First REST API bridge connecting Laravel/Filament websites with SEO Factory.",
+            "time": "2026-12-16T08:10:45+00:00"
         }
     ],
     "packages-dev": [
@@ -9895,6 +9930,40 @@
                 }
             ],
             "time": "2025-12-08T11:19:18+00:00"
+        },
+        {
+            "name": "webappbacninh/laravel-launch-standard",
+            "version": "v1.0.1",
+            "source": {
+                "type": "git",
+                "url": "git@github.com:quanganhbn168/laravel-launch-standard.git",
+                "reference": "fdce521f9c33373ec258c22480e5b2778c53f3ec"
+            },
+            "require": {
+                "illuminate/console": "^11.0|^12.0|^13.0",
+                "illuminate/http": "^11.0|^12.0|^13.0",
+                "illuminate/support": "^11.0|^12.0|^13.0",
+                "php": "^8.2",
+                "phpunit/phpunit": "^11.0|^12.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "WebAppBacNinh\\LaunchStandard\\LaunchStandardServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "WebAppBacNinh\\LaunchStandard\\": "src/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Tamper-proof 2-layer Website Launch & SEO Hard Gate (Base Website + Vertical Profiles) and Live Production Audit for Laravel.",
+            "time": "2026-12-16T08:48:06+00:00"
         }
     ],
     "aliases": [],
@@ -9906,5 +9975,5 @@
         "php": "^8.3"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.11.0"
 }
