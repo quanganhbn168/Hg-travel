@@ -9,6 +9,12 @@
     <link rel="stylesheet" href="@versioned('css/page.css')">
 @endpush
 
+@if (! empty($structuredData))
+@section('structured_data')
+    <script type="application/ld+json">{!! $structuredData !!}</script>
+@endsection
+@endif
+
 @section('content')
     <section class="page-banner static-page-hero" style="--page-banner-image: url('{{ $siteAssets['page_banner'] }}');">
         <div class="container">

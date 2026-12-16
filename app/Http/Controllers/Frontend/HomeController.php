@@ -136,7 +136,10 @@ class HomeController extends Controller
                     'avatar_initials' => $this->avatarInitials($testimonial->customer_name),
                 ])
                 ->all(),
-            'structuredData' => $structuredData->encode($structuredData->home($settings)),
+            'structuredData' => $structuredData->encode($structuredData->home(
+                $settings,
+                $this->imageUrl($settings->logo_url),
+            )),
             'stats' => [
                 'destinations' => collect($destinationCounts)->filter(fn (int $count): bool => $count > 0)->count(),
                 'tours' => $this->publishedTours()->count(),

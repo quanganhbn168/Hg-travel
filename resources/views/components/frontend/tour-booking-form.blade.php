@@ -28,6 +28,7 @@
             </div>
             <form class="tour-booking-form" id="{{ $formId }}" action="{{ route('booking.store') }}" method="POST" data-tour-booking-form novalidate>
                 @csrf
+                <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true"><input type="text" name="website_url" value="" tabindex="-1" autocomplete="off"></div>
                 <div class="modal-body">
                     <p class="text-body-secondary mb-4">Điền thông tin để HG giữ chỗ và xác nhận lại lịch khởi hành với anh/chị.</p>
 

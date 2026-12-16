@@ -95,7 +95,7 @@
 
                 <div class="col-lg-6">
                     <div class="tour-showcase-panel">
-                        <h2 class="tour-showcase-title">{{ $tour['name'] }}</h2>
+                        <p class="tour-showcase-title">{{ $tour['name'] }}</p>
                         <div class="tour-showcase-meta" aria-label="Thông tin nhanh về tour">
                             <div><i class="bi bi-geo-alt"></i><span>Khởi hành<strong>{{ $tour['next_departure'] ?: ($tour['booking_open'] ? 'Đang nhận booking' : 'Liên hệ tư vấn') }}</strong></span></div>
                             <div><i class="bi bi-calendar3"></i><span>Thời gian<strong>{{ $tour['duration'] }}</strong></span></div>

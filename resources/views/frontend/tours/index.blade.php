@@ -9,6 +9,11 @@
     <link rel="stylesheet" href="@versioned('css/tour.css')">
 @endpush
 
+@section('pagination_links')
+    @if ($tours->previousPageUrl())<link rel="prev" href="{{ $tours->previousPageUrl() }}">@endif
+    @if ($tours->nextPageUrl())<link rel="next" href="{{ $tours->nextPageUrl() }}">@endif
+@endsection
+
 @section('structured_data')
     <script type="application/ld+json">
         {!! $structuredData !!}

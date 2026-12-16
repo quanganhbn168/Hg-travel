@@ -10,31 +10,41 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="{{ config('app.theme_color', '#0a1726') }}">
 
-    <title>@yield('title', $siteSettings->seo_title ?: $siteSettings->site_name)</title>
-    <meta name="description" content="@yield('meta_description', $siteSettings->seo_description ?: '')">
-    <meta name="keywords" content="@yield('meta_keywords', $siteSettings->seo_keywords ?: '')">
-    <meta name="author" content="{{ $siteSettings->site_name }}">
 <?php
         $extraQuery = collect(request()->query())->except('page')->filter(fn ($v) => $v !== null && $v !== '');
         $pageNumber = (int) request()->query('page', 1);
-        $canonicalUrl = url()->current();
-        if ($extraQuery->isEmpty() && $pageNumber > 1) {
-            $canonicalUrl .= '?page='.$pageNumber;
-        }
+        $isPaginated = $extraQuery->isEmpty() && $pageNumber > 1;
+        $canonicalUrl = url()->current().($isPaginated ? '?page='.$pageNumber : '');
+        $defaultRobots = \App\Http\Middleware\ApplyRobotsDirectives::hasActiveFilterQuery(request())
+            ? 'noindex, follow'
+            : 'index, follow';
+        $baseTitle = trim((string) $__env->yieldContent('title', $siteSettings->seo_title ?: $siteSettings->site_name));
+        $resolvedTitle = $isPaginated ? $baseTitle.' — Trang '.$pageNumber : $baseTitle;
+        $defaultDescription = $siteSettings->seo_description
+            ?: 'HG Trip cung cấp tour trọn gói, tour thiết kế riêng, visa, vé máy bay và dịch vụ du lịch chuyên nghiệp.';
+        $resolvedDescription = trim((string) $__env->yieldContent('meta_description', $defaultDescription)) ?: $defaultDescription;
+        $resolvedKeywords = trim((string) $__env->yieldContent('meta_keywords', $siteSettings->seo_keywords ?: ''));
     ?>
-    <meta name="robots" content="index, follow">
+    <title>{{ $resolvedTitle }}</title>
+    <meta name="description" content="{{ $resolvedDescription }}">
+    @if ($resolvedKeywords !== '')
+        <meta name="keywords" content="{{ $resolvedKeywords }}">
+    @endif
+    <meta name="author" content="{{ $siteSettings->site_name }}">
+    <meta name="robots" content="@yield('robots', $defaultRobots)">
     <meta name="format-detection" content="telephone=no">
     <link rel="canonical" href="{{ $canonicalUrl }}">
+    @yield('pagination_links')
 
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:site_name" content="{{ $siteSettings->site_name }}">
-    <meta property="og:title" content="@yield('title', $siteSettings->seo_title ?: $siteSettings->site_name)">
-    <meta property="og:description" content="@yield('meta_description', $siteSettings->seo_description ?: '')">
-    <meta property="og:url" content="@yield('og_url', url()->current())">
+    <meta property="og:title" content="{{ $resolvedTitle }}">
+    <meta property="og:description" content="{{ $resolvedDescription }}">
+    <meta property="og:url" content="@yield('og_url', $canonicalUrl)">
     <meta property="og:locale" content="vi_VN">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="@yield('title', $siteSettings->seo_title ?: $siteSettings->site_name)">
-    <meta name="twitter:description" content="@yield('meta_description', $siteSettings->seo_description ?: '')">
+    <meta name="twitter:title" content="{{ $resolvedTitle }}">
+    <meta name="twitter:description" content="{{ $resolvedDescription }}">
     <meta property="og:image" content="@yield('og_image', $shareImage)">
     <meta name="twitter:image" content="@yield('og_image', $shareImage)">
     @stack('meta')
@@ -77,7 +87,7 @@
         <nav class="navbar navbar-expand-lg" aria-label="Điều hướng chính">
             <div class="container">
                 <a class="site-brand" href="{{ route('home') }}" aria-label="{{ $siteSettings->site_name }} - Trang chủ">
-                    <img class="site-brand-logo" src="{{ $brandLogo }}" alt="{{ $siteSettings->site_name ?: 'HG' }}">
+                    <img class="site-brand-logo" src="{{ $brandLogo }}" alt="{{ $siteSettings->site_name ?: 'HG' }}" width="160" height="48">
                 </a>
 
                 <div class="site-header-actions order-lg-3">
@@ -104,7 +114,7 @@
         <div class="offcanvas offcanvas-end site-mobile-menu d-lg-none" tabindex="-1" id="site-mobile-navigation" aria-labelledby="site-mobile-navigation-title">
             <div class="offcanvas-header">
                 <a class="site-brand" href="{{ route('home') }}" aria-label="{{ $brandName }} - Trang chủ">
-                    <img class="site-brand-logo" src="{{ $brandLogo }}" alt="{{ $siteSettings->site_name ?: 'HG' }}">
+                    <img class="site-brand-logo" src="{{ $brandLogo }}" alt="{{ $siteSettings->site_name ?: 'HG' }}" width="160" height="48">
                 </a>
                 <h2 class="visually-hidden" id="site-mobile-navigation-title">Menu chính</h2>
                 <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Đóng menu"></button>
@@ -148,7 +158,7 @@
             <div class="footer-main">
                 <div class="row gy-4">
                     <div class="col-lg-4 col-md-6">
-                        <a class="site-brand site-brand-footer" href="{{ route('home') }}" aria-label="{{ $brandName }} - Trang chủ"><img class="site-brand-logo" src="{{ $brandLogo }}" alt="{{ $siteSettings->site_name ?: 'HG' }}"></a>
+                        <a class="site-brand site-brand-footer" href="{{ route('home') }}" aria-label="{{ $brandName }} - Trang chủ"><img class="site-brand-logo" src="{{ $brandLogo }}" alt="{{ $siteSettings->site_name ?: 'HG' }}" width="160" height="48"></a>
                         @if ($siteSettings->company_name)<p class="footer-company-name">{{ $siteSettings->company_name }}</p>@endif
                         @if ($siteSettings->brand_statement)
                             <p class="footer-description">{{ $siteSettings->brand_statement }}</p>

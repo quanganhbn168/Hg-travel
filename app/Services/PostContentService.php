@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\TourContent;
 use HTMLPurifier;
 use HTMLPurifier_Config;
 
@@ -35,6 +36,6 @@ final class PostContentService
             $content = '<p>'.nl2br(e($content)).'</p>';
         }
 
-        return $this->purifier->purify($content);
+        return TourContent::demoteH1($this->purifier->purify($content));
     }
 }

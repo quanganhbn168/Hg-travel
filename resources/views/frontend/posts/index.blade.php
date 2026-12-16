@@ -8,6 +8,15 @@
     <link rel="stylesheet" href="@versioned('css/blog.css')">
 @endpush
 
+@section('pagination_links')
+    @if ($posts->previousPageUrl())<link rel="prev" href="{{ $posts->previousPageUrl() }}">@endif
+    @if ($posts->nextPageUrl())<link rel="next" href="{{ $posts->nextPageUrl() }}">@endif
+@endsection
+
+@section('structured_data')
+    <script type="application/ld+json">{!! $structuredData !!}</script>
+@endsection
+
 @section('breadcrumb')
     <nav aria-label="Breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ route('home') }}">Trang chủ</a></li><li class="breadcrumb-item active" aria-current="page">Cẩm nang du lịch</li></ol></nav>
 @endsection

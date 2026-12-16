@@ -8,6 +8,12 @@
     <link rel="stylesheet" href="@versioned('css/services.css')">
 @endpush
 
+@if (! empty($structuredData))
+@section('structured_data')
+    <script type="application/ld+json">{!! $structuredData !!}</script>
+@endsection
+@endif
+
 @section('breadcrumb')
     <nav aria-label="Breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ route('home') }}">Trang chủ</a></li><li class="breadcrumb-item active" aria-current="page">Dịch vụ</li></ol></nav>
 @endsection

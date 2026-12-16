@@ -20,12 +20,20 @@ class MasterViewComposer
 
     public function compose(View $view): void
     {
+        $request = request();
+
+        if ($request->attributes->has('_master_view_data')) {
+            $view->with($request->attributes->get('_master_view_data'));
+
+            return;
+        }
+
         $settings = $this->siteSettings->general();
         $phones = $this->contactPhones($settings);
         $emails = $this->contactEmails($settings);
         $logo = $this->assetUrl($settings->logo_url) ?: asset('images/logo-hgtrip.png');
 
-        $view->with([
+        $data = [
             'siteSettings' => $settings,
             'brandName' => $settings->site_name ?: config('app.name', env('APP_NAME', 'APP_NAME')),
             'siteAssets' => [
@@ -55,7 +63,10 @@ class MasterViewComposer
                 ->where(fn ($query) => $query->whereNull('published_at')->orWhere('published_at', '<=', now()))
                 ->orderBy('sort_order')
                 ->get(['name', 'slug']),
-        ]);
+        ];
+
+        $request->attributes->set('_master_view_data', $data);
+        $view->with($data);
     }
 
     private function activeItems(string $location): array

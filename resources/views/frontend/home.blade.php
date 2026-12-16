@@ -8,7 +8,7 @@
 @push('page_styles')
     <link rel="stylesheet" href="{{ asset('vendor/aos/aos.css') }}">
     <link rel="stylesheet" href="{{ asset('vendor/swiper/swiper-bundle.min.css') }}">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox@3.3.1/dist/css/glightbox.min.css">
+    <link rel="stylesheet" href="{{ asset('vendor/glightbox/glightbox.min.css') }}">
     <link rel="stylesheet" href="@versioned('css/home.css')">
     <link rel="stylesheet" href="@versioned('css/tour.css')">
 @endpush
@@ -18,7 +18,7 @@
     <script src="{{ asset('vendor/swiper/swiper-bundle.min.js') }}"></script>
     <script src="@versioned('js/home-swiper.js')"></script>
     <script src="@versioned('js/home.js')"></script>
-    <script src="https://cdn.jsdelivr.net/npm/glightbox@3.3.1/dist/js/glightbox.min.js"></script>
+    <script src="{{ asset('vendor/glightbox/glightbox.min.js') }}"></script>
     <script src="@versioned('js/home-gallery.js')"></script>
 @endpush
 

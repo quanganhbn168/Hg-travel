@@ -8,6 +8,12 @@
     <link rel="stylesheet" href="@versioned('css/contact.css')">
 @endpush
 
+@if (! empty($structuredData))
+@section('structured_data')
+    <script type="application/ld+json">{!! $structuredData !!}</script>
+@endsection
+@endif
+
 @section('content')
     <section class="page-banner" style="--page-banner-image: url('{{ $siteAssets['page_banner'] }}');">
         <div class="container">
@@ -42,6 +48,7 @@
                         @else
                             <form action="{{ route('booking.store') }}" method="POST" novalidate>
                                 @csrf
+                                <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true"><input type="text" name="website_url" value="" tabindex="-1" autocomplete="off"></div>
                                 <input type="hidden" name="source" value="booking_page">
                                 <div class="row g-3">
                                     <div class="col-md-6"><label class="form-label" for="booking-name">Họ và tên *</label><input id="booking-name" class="form-control @error('customer_name') is-invalid @enderror" name="customer_name" value="{{ old('customer_name') }}" required>@error('customer_name')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>

@@ -9,6 +9,7 @@ use App\Services\DestinationTreeService;
 use App\Services\MediaReferenceService;
 use App\Services\StructuredDataService;
 use App\Services\TourCardPresenter;
+use App\Support\TourContent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -37,6 +38,7 @@ class DestinationController extends Controller
             ->with([
                 'categories',
                 'destinations',
+                'media',
                 'images' => fn ($query) => $query->orderByDesc('is_cover')->orderBy('sort_order'),
                 'schedules' => fn ($query) => $query->where('status', 'open')->whereDate('departure_date', '>=', today())->orderBy('departure_date'),
             ])
@@ -69,9 +71,15 @@ class DestinationController extends Controller
             ->values()
             ->all();
 
+        $summaryPlain = TourContent::plainText($destination->summary, 160);
+        $fallbackDescription = "Khám phá {$destinationCount} tour du lịch {$destination->name} với lịch trình rõ ràng, chi phí minh bạch và hỗ trợ tư vấn tận tâm cùng HG Trip.";
+        $resolvedDescription = filled($destination->seo_description)
+            ? TourContent::plainText($destination->seo_description, 170)
+            : (mb_strlen($summaryPlain) >= 45 ? $summaryPlain : $fallbackDescription);
+
         $page = [
-            'title' => $destination->seo_title ?: $destination->name,
-            'description' => $destination->seo_description ?: ($destination->summary ?: 'Khám phá các hành trình nổi bật tại '.$destination->name.'.'),
+            'title' => $destination->seo_title ?: 'Tour du lịch '.$destination->name,
+            'description' => $resolvedDescription,
         ];
         $canonical = route('destinations.show', ['destination' => $destination->slug]);
         $coverImageUrl = $this->imageUrl($destination) ?: $this->firstDescendantImage($destination, $nodes);

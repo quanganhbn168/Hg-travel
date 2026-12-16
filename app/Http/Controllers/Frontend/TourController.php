@@ -53,6 +53,7 @@ class TourController extends Controller
         $tour->load([
             'categories',
             'destinations',
+            'media',
             'images' => fn ($query) => $query->orderByDesc('is_cover')->orderBy('sort_order'),
             'itineraries',
             'sections',
@@ -75,6 +76,7 @@ class TourController extends Controller
             ->with([
                 'categories',
                 'destinations',
+                'media',
                 'images' => fn ($query) => $query->orderByDesc('is_cover')->orderBy('sort_order'),
                 'promotions' => fn ($query) => $this->activePromotions($query)->orderBy('discount_value'),
             ])
@@ -101,6 +103,7 @@ class TourController extends Controller
         $query = $this->withNextDeparture($this->publishedQuery())->with([
             'categories',
             'destinations',
+            'media',
             'images' => fn ($imageQuery) => $imageQuery->orderByDesc('is_cover')->orderBy('sort_order'),
             'promotions' => fn ($promotionQuery) => $this->activePromotions($promotionQuery)->orderBy('discount_value'),
         ]);
@@ -179,9 +182,19 @@ class TourController extends Controller
             default => null,
         };
 
+        $categoryDescription = '';
+        if ($activeCategory) {
+            $categoryDescription = TourContent::plainText($activeCategory->seo_description ?: $activeCategory->description, 170);
+            if (mb_strlen($categoryDescription) < 45) {
+                $categoryDescription = trim($categoryDescription.' '."Danh sách tour {$activeCategory->name} được HG Trip tuyển chọn kỹ lưỡng với lịch trình rõ ràng và chi phí minh bạch.");
+            }
+        }
+
         $page = [
             'title' => $activeCategory ? 'Tour '.$activeCategory->name : ($scopeTitle ?: 'Tour du lịch'),
-            'description' => $activeCategory?->seo_description ?: 'Khám phá những hành trình được tuyển chọn kỹ lưỡng, rõ lịch trình và phù hợp với cách bạn muốn tận hưởng chuyến đi.',
+            'description' => $activeCategory
+                ? $categoryDescription
+                : 'Khám phá những hành trình được tuyển chọn kỹ lưỡng, rõ lịch trình và phù hợp với cách bạn muốn tận hưởng chuyến đi.',
             'eyebrow' => $activeCategory ? 'Loại hình tour' : 'Khám phá hành trình',
         ];
 
@@ -409,6 +422,8 @@ class TourController extends Controller
                 ? Carbon::parse($tour->getAttribute('next_departure_date'))->format('d/m/Y')
                 : null,
             'price' => $pricing['price'],
+            'sale_price' => $pricing['sale_price'],
+            'effective_price' => $pricing['sale_price'] ?? $pricing['price'],
             'price_label' => $this->moneyLabel($pricing['price'], $tour->currency),
             'sale_price_label' => $pricing['sale_price'] !== null ? $this->moneyLabel($pricing['sale_price'], $tour->currency) : null,
             'discount_percent' => $pricing['discount_percent'],
@@ -438,6 +453,19 @@ class TourController extends Controller
         $card = $this->cardData($tour);
         $card['next_departure'] = $tour->schedules->first()?->departure_date?->format('d/m/Y');
         $reviewCount = $tour->reviews->count();
+        $primaryDestination = $tour->destinations->first();
+        $rawSeoDescription = TourContent::plainText(
+            $tour->seo_description ?: $tour->summary ?: $tour->description,
+            160,
+        );
+        if (mb_strlen($rawSeoDescription) < 45) {
+            $rawSeoDescription = trim($rawSeoDescription.' '.sprintf(
+                'Tour %s (%s) cùng %s — lịch trình rõ ràng, chi phí minh bạch và hỗ trợ tư vấn tận tâm.',
+                $tour->name,
+                $card['duration'],
+                $this->siteSettings->general()->site_name ?: 'HG Trip',
+            ));
+        }
         $sections = $tour->sections
             ->filter(fn ($section): bool => filled($section->title) || filled($section->content))
             ->map(fn ($section): array => [
@@ -450,8 +478,11 @@ class TourController extends Controller
             'code' => $tour->code,
             'description' => TourContent::html($tour->description ?: $tour->summary),
             'banner_image_url' => $this->imageUrl($tour->banner_image),
+            'destination_landing_url' => $primaryDestination?->landing_enabled
+                ? route('destinations.show', ['destination' => $primaryDestination->slug])
+                : null,
             'seo_title' => $tour->seo_title,
-            'seo_description' => $tour->seo_description ?: $tour->summary,
+            'seo_description' => $rawSeoDescription,
             'max_guests' => $tour->max_guests,
             'booking_open' => (bool) $tour->booking_open,
             'review_count' => $reviewCount,

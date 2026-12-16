@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', $about->seo_title ?: $about->hero_title)
+@section('title', ($about->seo_title ?: $about->hero_title).' | '.$siteSettings->site_name)
 @section('meta_description', $about->seo_description ?: $about->hero_intro ?: '')
 @if ($heroImage)
 @section('og_image', $heroImage)
@@ -11,6 +11,12 @@
     <link rel="stylesheet" href="@versioned('css/about.css')">
     <link rel="stylesheet" href="@versioned('css/about-profile.css')">
 @endpush
+
+@if (! empty($structuredData))
+@section('structured_data')
+    <script type="application/ld+json">{!! $structuredData !!}</script>
+@endsection
+@endif
 
 @section('content')
     <section class="about-hero" style="--about-hero: url('{{ $heroImage }}')">

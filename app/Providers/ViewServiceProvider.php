@@ -11,7 +11,7 @@ class ViewServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        View::composer(['layouts.master', 'frontend.*'], MasterViewComposer::class);
+        View::composer(['layouts.master', 'frontend.*', 'errors.*', 'errors::*'], MasterViewComposer::class);
         View::composer('layouts.admin', AdminViewComposer::class);
     }
 }

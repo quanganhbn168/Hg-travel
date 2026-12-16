@@ -7,12 +7,20 @@ use App\Models\Post;
 use App\Models\PostCategory;
 use App\Services\MediaReferenceService;
 use App\Services\PostContentService;
+use App\Services\SiteSettingsService;
+use App\Services\StructuredDataService;
+use App\Support\TourContent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class PostController extends Controller
 {
+    public function __construct(
+        private readonly StructuredDataService $structuredData,
+        private readonly SiteSettingsService $siteSettings,
+    ) {}
+
     public function index(Request $request): View
     {
         $query = $this->publishedPosts()->with('category');
@@ -32,8 +40,13 @@ class PostController extends Controller
             $query->whereHas('category', fn (Builder $categoryQuery) => $categoryQuery->where('slug', $category));
         }
 
+        $posts = $query->latest('published_at')->latest('id')->paginate(9)->withQueryString()->through(fn ($post) => $this->present($post));
+        $settings = $this->siteSettings->general();
+        $pageTitle = 'Cẩm nang du lịch | '.$settings->site_name;
+        $pageDescription = 'Cập nhật kinh nghiệm, cảm hứng và thông tin hữu ích để chuẩn bị hành trình cùng '.$settings->site_name.'.';
+
         return view('frontend.posts.index', [
-            'posts' => $query->latest('published_at')->latest('id')->paginate(9)->withQueryString()->through(fn ($post) => $this->present($post)),
+            'posts' => $posts,
             'categories' => PostCategory::query()
                 ->where('is_active', true)
                 ->withCount(['posts' => fn (Builder $postQuery) => $this->publishedPosts($postQuery)])
@@ -41,6 +54,7 @@ class PostController extends Controller
                 ->orderBy('name')
                 ->get(),
             'filters' => ['q' => $search, 'category' => $category],
+            'structuredData' => $this->structuredData->encode($this->structuredData->blogListing($pageTitle, $pageDescription, $posts)),
         ]);
     }
 
@@ -82,7 +96,44 @@ class PostController extends Controller
             ? app(PostContentService::class)->toHtml($post->content)
             : nl2br(e($post->summary));
 
-        return view('frontend.posts.show', compact('post', 'contentHtml', 'relatedPosts', 'sidebarPosts', 'sidebarCategories'));
+        $settings = $this->siteSettings->general();
+        $metaDescription = TourContent::plainText($post->seo_description ?: $post->summary ?: $contentHtml, 160);
+        if (mb_strlen($metaDescription) < 45) {
+            $metaDescription = trim($metaDescription.' '."Kinh nghiệm và cẩm nang du lịch {$post->name} được chia sẻ bởi {$settings->site_name}.");
+        }
+
+        $postFaqs = is_array($post->faqs ?? null) ? $post->faqs : [];
+        $faqEntities = [];
+        foreach ($postFaqs as $faqItem) {
+            $q = trim((string) ($faqItem['q'] ?? $faqItem['question'] ?? ''));
+            $a = TourContent::plainText((string) ($faqItem['a'] ?? $faqItem['answer'] ?? ''));
+            if ($q !== '' && $a !== '') {
+                $faqEntities[] = [
+                    '@type' => 'Question',
+                    'name' => $q,
+                    'acceptedAnswer' => ['@type' => 'Answer', 'text' => $a],
+                ];
+            }
+        }
+
+        $structuredData = $this->structuredData->encode($this->structuredData->blogPost(
+            $post,
+            $settings,
+            $post->getAttribute('cover_url'),
+            $faqEntities,
+            $metaDescription,
+        ));
+
+        return view('frontend.posts.show', compact(
+            'post',
+            'contentHtml',
+            'relatedPosts',
+            'sidebarPosts',
+            'sidebarCategories',
+            'metaDescription',
+            'postFaqs',
+            'structuredData',
+        ));
     }
 
     private function present(Post $post): Post

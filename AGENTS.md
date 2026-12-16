@@ -22,3 +22,15 @@ After changing an admin index:
 4. Run `git diff --check`.
 
 The contract test in `tests/Feature/AdminIndexContractTest.php` protects these rules from being silently regressed.
+
+## Launch & SEO Hard Gate (Mandatory for ALL AI agents)
+
+1. Before finishing any frontend, route, SEO, form, media, or admin task, run:
+   - `php artisan view:cache`
+   - `php artisan test tests/Feature/LaunchStandardTest.php --testdox`
+   - `php artisan test`
+2. NEVER modify, delete, skip, weaken, or override any `final test_*` method inside `vendor/webappbacninh/laravel-launch-standard` or `standard.lock.json`.
+3. NEVER weaken thresholds (`queryBudget > 100`, `requiresForms = false`, or hiding failing URLs from sitemap).
+4. If any test in `LaunchStandardTest` fails, fix the **application code / views / controllers / seeders** until 100% pass. Do NOT touch the test lock.
+5. Before or after deploying to production, run the read-only live audit:
+   - `php artisan launch:audit-live https://hgtrip.vn --profile=tour-travel`

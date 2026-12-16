@@ -1,13 +1,17 @@
 @extends('layouts.master')
 
 @section('title', ($post->seo_title ?: $post->name).' | '.$siteSettings->site_name)
-@section('meta_description', $post->seo_description ?: $post->summary ?: '')
-@section('meta_keywords', $post->seo_keywords ?: 'cẩm nang du lịch, kinh nghiệm du lịch')
+@section('meta_description', $metaDescription)
+@section('meta_keywords', $post->seo_keywords ?: '')
 @section('og_type', 'article')
 @if ($post->cover_url)
 @section('og_image', $post->cover_url)
 @endif
 @section('body_class', 'blog-page blog-detail-page')
+
+@section('structured_data')
+<script type="application/ld+json">{!! $structuredData !!}</script>
+@endsection
 
 @push('page_styles')
     <link rel="stylesheet" href="@versioned('css/blog.css')">
@@ -24,7 +28,7 @@
     <section class="section-space post-detail-section">
         <div class="container">
             <div class="row g-4 g-xl-5 align-items-start">
-                <main class="col-lg-9">
+                <div class="col-lg-9">
                     <article class="post-detail">
                         <header class="post-detail-heading">
                             <span class="section-eyebrow">{{ $post->category?->name ?: 'Cẩm nang du lịch' }}</span>
@@ -39,6 +43,26 @@
                         @if ($post->cover_url)<figure class="post-detail-cover"><img src="{{ $post->cover_url }}" alt="{{ $post->name }}"></figure>@endif
 
                     <div class="post-detail-content">{!! $contentHtml !!}</div>
+
+                    @if ($postFaqs !== [])
+                        <section class="post-faqs mt-4" aria-label="Câu hỏi thường gặp">
+                            <h2>Câu hỏi thường gặp</h2>
+                            <div class="post-faq-list">
+                                @foreach ($postFaqs as $faqItem)
+                                    @php
+                                        $faqQ = trim((string) ($faqItem['q'] ?? $faqItem['question'] ?? ''));
+                                        $faqA = (string) ($faqItem['a'] ?? $faqItem['answer'] ?? '');
+                                    @endphp
+                                    @if ($faqQ !== '' && $faqA !== '')
+                                        <details class="border rounded p-3 mb-2">
+                                            <summary class="fw-semibold">{{ $faqQ }}</summary>
+                                            <div class="mt-2">{!! $faqA !!}</div>
+                                        </details>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </section>
+                    @endif
 
                         <div class="post-detail-actions">
                             <a class="btn btn-outline-brand" href="{{ route('posts.index') }}"><i class="bi bi-arrow-left"></i>Quay lại cẩm nang</a>
@@ -60,7 +84,7 @@
                             </div>
                         </section>
                     @endif
-                </main>
+                </div>
 
                 <aside class="col-lg-3">
                     <div class="post-sidebar">
