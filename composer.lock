@@ -7611,11 +7611,11 @@
         },
         {
             "name": "webappbacninh/laravel-seo-bridge",
-            "version": "v1.0.0",
+            "version": "v1.0.1",
             "source": {
                 "type": "git",
                 "url": "git@github.com:quanganhbn168/laravel-seo-bridge.git",
-                "reference": "664e285f1eabd9f980fcbcb6bcfe8bcfac140de6"
+                "reference": "51681c8814278169b3f6dcfa930ff1aa34359c03"
             },
             "require": {
                 "illuminate/database": "^11.0|^12.0|^13.0",
@@ -7642,7 +7642,7 @@
                 "proprietary"
             ],
             "description": "Config-driven Draft-First REST API bridge connecting Laravel/Filament websites with SEO Factory.",
-            "time": "2026-12-16T08:10:45+00:00"
+            "time": "2026-12-16T10:29:59+00:00"
         }
     ],
     "packages-dev": [
@@ -9933,11 +9933,11 @@
         },
         {
             "name": "webappbacninh/laravel-launch-standard",
-            "version": "v1.0.1",
+            "version": "v1.0.2",
             "source": {
                 "type": "git",
                 "url": "git@github.com:quanganhbn168/laravel-launch-standard.git",
-                "reference": "fdce521f9c33373ec258c22480e5b2778c53f3ec"
+                "reference": "9c076b1e40e74bd05c55208db5dc015405b0b040"
             },
             "require": {
                 "illuminate/console": "^11.0|^12.0|^13.0",
@@ -9963,7 +9963,7 @@
                 "proprietary"
             ],
             "description": "Tamper-proof 2-layer Website Launch & SEO Hard Gate (Base Website + Vertical Profiles) and Live Production Audit for Laravel.",
-            "time": "2026-12-16T08:48:06+00:00"
+            "time": "2026-12-16T09:59:51+00:00"
         }
     ],
     "aliases": [],
