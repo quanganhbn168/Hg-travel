@@ -13,6 +13,8 @@
     $selectedScheduleId = old('tour_schedule_id', $defaultSchedule['id'] ?? null);
     $selectedSchedule = $availableSchedules->first(fn (array $schedule): bool => (string) $schedule['id'] === (string) $selectedScheduleId) ?: $defaultSchedule;
     $hasSchedules = collect($tour['schedules'] ?? [])->isNotEmpty();
+    // Trang 404 của địa chỉ không khớp route nào không qua nhóm "web" nên không có $errors.
+    $errors ??= new \Illuminate\Support\ViewErrorBag;
     $shouldOpen = session()->has('booking_success') || $errors->any();
     $fieldId = static fn (string $field): string => $fieldPrefix.'-'.$field;
 @endphp

@@ -6,6 +6,7 @@ use App\Models\Destination;
 use App\Models\Tour;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use WeakMap;
 
 final class DestinationTreeService
 {
@@ -28,6 +29,37 @@ final class DestinationTreeService
         'region' => ['city'],
         'city' => [],
     ];
+
+    /**
+     * Bảng tra của từng danh sách điểm đến: lập một lần rồi dùng chung, vì các hàm dưới đây
+     * được gọi lặp cho từng điểm. Danh sách bị bỏ thì bảng tra tự mất theo.
+     *
+     * @var WeakMap<Collection, array{byId?: Collection, byParent?: Collection}>
+     */
+    private WeakMap $indexes;
+
+    public function __construct()
+    {
+        $this->indexes = new WeakMap;
+    }
+
+    private function byId(Collection $nodes): Collection
+    {
+        $index = $this->indexes[$nodes] ?? [];
+        $index['byId'] ??= $nodes->keyBy(fn (Destination $node): int => (int) $node->getKey());
+        $this->indexes[$nodes] = $index;
+
+        return $index['byId'];
+    }
+
+    private function byParent(Collection $nodes): Collection
+    {
+        $index = $this->indexes[$nodes] ?? [];
+        $index['byParent'] ??= $nodes->groupBy(fn (Destination $node): string => (string) ($node->parent_id ?? 0));
+        $this->indexes[$nodes] = $index;
+
+        return $index['byParent'];
+    }
 
     /** @return array<int, string> */
     public function allowedChildTypes(Destination|string|null $parent = null): array
@@ -125,7 +157,7 @@ final class DestinationTreeService
     public function selectOptions(?Collection $nodes = null, ?Destination $exclude = null): array
     {
         $nodes ??= $this->activeNodes();
-        $byParent = $nodes->groupBy(fn (Destination $node): string => (string) ($node->parent_id ?? 0));
+        $byParent = $this->byParent($nodes);
         $excludedIds = $exclude ? $this->descendantIds($exclude, $nodes) : [];
 
         $build = function (int $parentId, int $depth = 0) use (&$build, $byParent, $excludedIds, $nodes): array {
@@ -156,7 +188,7 @@ final class DestinationTreeService
     {
         $nodes ??= $this->activeNodes();
         $id = $destination instanceof Destination ? (int) $destination->getKey() : (int) $destination;
-        $byParent = $nodes->groupBy(fn (Destination $node): string => (string) ($node->parent_id ?? 0));
+        $byParent = $this->byParent($nodes);
         $ids = [$id];
 
         $visit = function (int $parentId) use (&$visit, &$ids, $byParent): void {
@@ -181,7 +213,7 @@ final class DestinationTreeService
     public function ancestorIds(Destination|int $destination, ?Collection $nodes = null): array
     {
         $nodes ??= $this->activeNodes();
-        $byId = $nodes->keyBy(fn (Destination $node): int => (int) $node->getKey());
+        $byId = $this->byId($nodes);
         $current = $destination instanceof Destination
             ? $destination
             : $byId->get((int) $destination);
@@ -205,7 +237,7 @@ final class DestinationTreeService
     public function removeAncestorIds(array $ids, Collection $nodes): array
     {
         $selected = array_values(array_unique(array_map('intval', $ids)));
-        $byId = $nodes->keyBy(fn (Destination $node): int => (int) $node->getKey());
+        $byId = $this->byId($nodes);
         $result = [];
 
         foreach ($selected as $candidateId) {
@@ -243,7 +275,7 @@ final class DestinationTreeService
 
     public function root(Destination $destination, Collection $nodes): Destination
     {
-        $byId = $nodes->keyBy(fn (Destination $node): int => (int) $node->getKey());
+        $byId = $this->byId($nodes);
         $current = $destination;
         $guard = 0;
 
@@ -257,7 +289,7 @@ final class DestinationTreeService
     /** @return array<int, array{name: string, url: string}> */
     public function breadcrumb(Destination $destination, Collection $nodes): array
     {
-        $byId = $nodes->keyBy(fn (Destination $node): int => (int) $node->getKey());
+        $byId = $this->byId($nodes);
         $items = [];
         $current = $destination;
         $guard = 0;
@@ -279,7 +311,7 @@ final class DestinationTreeService
     /** @param array<int, int> $counts @return array<int, array{name: string, slug: string}> */
     public function optionsWithTours(Collection $nodes, array $counts, ?string $market = null): array
     {
-        $byId = $nodes->keyBy(fn (Destination $node): int => (int) $node->getKey());
+        $byId = $this->byId($nodes);
 
         return collect($this->selectOptions($nodes))
             ->filter(function (array $option) use ($counts, $market): bool {
@@ -327,15 +359,18 @@ final class DestinationTreeService
         return $counts;
     }
 
-    /** @return array<int, int> */
-    private function path(Destination $destination, ?Collection $nodes): string
+    private function path(Destination $destination, Collection $nodes): string
     {
-        if ($nodes === null) {
-            return $destination->name;
+        $byId = $this->byId($nodes);
+        $names = [];
+        $current = $destination;
+        $guard = 0;
+
+        while ($current && $guard++ < 20) {
+            array_unshift($names, $current->name);
+            $current = $current->parent_id ? $byId->get((int) $current->parent_id) : null;
         }
 
-        return collect($this->breadcrumb($destination, $nodes))
-            ->pluck('name')
-            ->implode(' / ');
+        return implode(' / ', $names);
     }
 }
